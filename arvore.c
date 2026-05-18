@@ -1,4 +1,3 @@
-#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -108,7 +107,7 @@ Node* insert(Node* node, int key) {
         return node;
 
     return balanceNode(node);
-}
+} 
 
 Node* minValueNode(Node* node) {
 
