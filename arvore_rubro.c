@@ -1,9 +1,9 @@
+#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 #include <windows.h> 
 
-// Definição das cores dos nós
 typedef enum { RED, BLACK } Color;
 
 typedef struct Node {
@@ -12,23 +12,21 @@ typedef struct Node {
     struct Node *left, *right, *parent;
 } Node;
 
-// Nó sentinela universal (NIL) que representa as folhas pretas na Rubro-Negra
-Node NIL_NODE = { 0, BLACK, NULL, NULL, NULL };
-Node* NIL = &NIL_NODE;
+static Node NIL_NODE = { 0, BLACK, NULL, NULL, NULL };
+static Node* NIL = &NIL_NODE;
 
-Node* createNode(int key) {
+static Node* createNode(int key) {
     Node* n = (Node*)malloc(sizeof(Node));
     if (!n) { printf("Erro de memoria!\n"); exit(1); }
     n->key = key;
-    n->color = RED; // Todo nó novo nasce vermelho
+    n->color = RED; 
     n->left = NIL;
     n->right = NIL;
     n->parent = NIL;
     return n;
 }
 
-// Rotação à Esquerda
-void rotateLeft(Node** root, Node* x) {
+static void rotateLeft(Node** root, Node* x) {
     Node* y = x->right;
     x->right = y->left;
     if (y->left != NIL) y->left->parent = x;
@@ -40,8 +38,7 @@ void rotateLeft(Node** root, Node* x) {
     x->parent = y;
 }
 
-// Rotação à Direita
-void rotateRight(Node** root, Node* y) {
+static void rotateRight(Node** root, Node* y) {
     Node* x = y->left;
     y->left = x->right;
     if (x->right != NIL) x->right->parent = y;
@@ -53,28 +50,26 @@ void rotateRight(Node** root, Node* y) {
     y->parent = x;
 }
 
-// Ajuste de propriedades após inserção (Infix_Fixup)
-void insertFixup(Node** root, Node* z) {
+static void insertFixup(Node** root, Node* z) {
     while (z->parent->color == RED) {
         if (z->parent == z->parent->parent->left) {
-            Node* y = z->parent->parent->right; // Tio
-            if (y->color == RED) { // Caso 1: Tio é vermelho
+            Node* y = z->parent->parent->right; 
+            if (y->color == RED) { 
                 z->parent->color = BLACK;
                 y->color = BLACK;
                 z->parent->parent->color = RED;
                 z = z->parent->parent;
             } else {
-                if (z == z->parent->right) { // Caso 2: Z é filho da direita
+                if (z == z->parent->right) { 
                     z = z->parent;
                     rotateLeft(root, z);
                 }
-                // Caso 3: Z é filho da esquerda
                 z->parent->color = BLACK;
                 z->parent->parent->color = RED;
                 rotateRight(root, z->parent->parent);
             }
-        } else { // Caso espelhado (Pai é filho da direita)
-            Node* y = z->parent->parent->left; // Tio
+        } else { 
+            Node* y = z->parent->parent->left; 
             if (y->color == RED) {
                 z->parent->color = BLACK;
                 y->color = BLACK;
@@ -91,10 +86,10 @@ void insertFixup(Node** root, Node* z) {
             }
         }
     }
-    (*root)->color = BLACK; // A raiz deve ser sempre preta
+    (*root)->color = BLACK; 
 }
 
-void insert(Node** root, int key) {
+static void insert(Node** root, int key) {
     Node* z = createNode(key);
     Node* y = NIL;
     Node* x = *root;
@@ -103,7 +98,7 @@ void insert(Node** root, int key) {
         y = x;
         if (z->key < x->key) x = x->left;
         else if (z->key > x->key) x = x->right;
-        else { free(z); return; } // Chaves duplicadas ignoradas
+        else { free(z); return; } 
     }
 
     z->parent = y;
@@ -114,24 +109,22 @@ void insert(Node** root, int key) {
     insertFixup(root, z);
 }
 
-// Substituição de subárvores para a remoção
-void rbTransplant(Node** root, Node* u, Node* v) {
+static void rbTransplant(Node** root, Node* u, Node* v) {
     if (u->parent == NIL) *root = v;
     else if (u == u->parent->left) u->parent->left = v;
     else u->parent->right = v;
     v->parent = u->parent;
 }
 
-Node* minValueNode(Node* node) {
+static Node* minValueNode(Node* node) {
     while (node->left != NIL) node = node->left;
     return node;
 }
 
-// Ajuste de propriedades após remoção (Delete_Fixup)
-void deleteFixup(Node** root, Node* x) {
+static void deleteFixup(Node** root, Node* x) {
     while (x != *root && x->color == BLACK) {
         if (x == x->parent->left) {
-            Node* w = x->parent->right; // Irmão
+            Node* w = x->parent->right; 
             if (w->color == RED) {
                 w->color = BLACK;
                 x->parent->color = RED;
@@ -154,7 +147,7 @@ void deleteFixup(Node** root, Node* x) {
                 rotateLeft(root, x->parent);
                 x = *root;
             }
-        } else { // Caso espelhado
+        } else { 
             Node* w = x->parent->left;
             if (w->color == RED) {
                 w->color = BLACK;
@@ -183,13 +176,13 @@ void deleteFixup(Node** root, Node* x) {
     x->color = BLACK;
 }
 
-void deleteNode(Node** root, int key) {
+static void deleteNode(Node** root, int key) {
     Node* z = *root;
     while (z != NIL && z->key != key) {
         if (key < z->key) z = z->left;
         else z = z->right;
     }
-    if (z == NIL) return; // Nó não encontrado
+    if (z == NIL) return; 
 
     Node* y = z;
     Node* x;
@@ -220,12 +213,12 @@ void deleteNode(Node** root, int key) {
     if (y_original_color == BLACK) deleteFixup(root, x);
 }
 
-volatile Node* search(Node* root, int key) {
+static volatile Node* search(Node* root, int key) {
     if (root == NIL || root->key == key) return root;
     return (key < root->key) ? search(root->left, key) : search(root->right, key);
 }
 
-int main() {
+int menu_rubro() {
     Node* root = NIL;
     int choice, value;
     srand((unsigned int)time(NULL));
@@ -235,16 +228,18 @@ int main() {
 
     while (1) {
         printf("\n=================================");
+        printf("\n[MODULO RUBRO-NEGRA] Selecione a operacao:");
         printf("\n1. Inserir Manual");
         printf("\n2. Remover");
         printf("\n3. Buscar (Media de 1 Milhao de buscas)");
         printf("\n4. TESTE 10K ALEATORIOS");
-        printf("\n5. Sair");
+        printf("\n5. Voltar ao Menu Principal");
         printf("\n=================================\nEscolha: ");
         
         if (scanf("%d", &choice) != 1) break;
 
-        if (choice == 1 || choice == choice == 2 || choice == 3) {
+        // LINHA CORRIGIDA AQUI:
+        if (choice == 1 || choice == 2 || choice == 3) {
             printf("Digite o valor: ");
             scanf("%d", &value);
         }
@@ -290,7 +285,7 @@ int main() {
             printf("\nTempo total de insercao: %.3f ms\n", tempo_ms);
         }
         else if (choice == 5) {
-            break;
+            break; 
         }
     }
     return 0;
