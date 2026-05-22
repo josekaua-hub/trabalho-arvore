@@ -218,6 +218,22 @@ static volatile Node* search(Node* root, int key) {
     return (key < root->key) ? search(root->left, key) : search(root->right, key);
 }
 
+// FUNÇÃO DE IMPRESSÃO VISUAL EXIGIDA PELO PROJETO (COM INDICAÇÃO DE CORES)
+static void printTreeRB(Node* root, int space) {
+    int COUNT = 5;
+    if (root == NIL) return;
+
+    space += COUNT;
+
+    printTreeRB(root->right, space);
+
+    printf("\n");
+    for (int i = COUNT; i < space; i++) printf(" ");
+    printf("%d(%s)\n", root->key, root->color == RED ? "V" : "P");
+
+    printTreeRB(root->left, space);
+}
+
 int menu_rubro() {
     Node* root = NIL;
     int choice, value;
@@ -233,12 +249,15 @@ int menu_rubro() {
         printf("\n2. Remover");
         printf("\n3. Buscar (Media de 1 Milhao de buscas)");
         printf("\n4. TESTE 10K ALEATORIOS");
-        printf("\n5. Voltar ao Menu Principal");
+        printf("\n5. Visualizar Estrutura da Arvore");
+        printf("\n6. Voltar ao Menu Principal");
         printf("\n=================================\nEscolha: ");
         
-        if (scanf("%d", &choice) != 1) break;
+        if (scanf("%d", &choice) != 1) {
+            printf("Entrada invalida.\n");
+            break;
+        }
 
-        // LINHA CORRIGIDA AQUI:
         if (choice == 1 || choice == 2 || choice == 3) {
             printf("Digite o valor: ");
             scanf("%d", &value);
@@ -285,7 +304,16 @@ int menu_rubro() {
             printf("\nTempo total de insercao: %.3f ms\n", tempo_ms);
         }
         else if (choice == 5) {
+            printf("\n--- ESTRUTURA ATUAL DA ARVORE RUBRO-NEGRA (Deitada) ---\n");
+            if (root == NIL) printf("Arvore vazia!\n");
+            else printTreeRB(root, 0);
+            printf("------------------------------------------------------\n");
+        }
+        else if (choice == 6) {
             break; 
+        }
+        else {
+            printf("Opcao invalida!\n");
         }
     }
     return 0;
