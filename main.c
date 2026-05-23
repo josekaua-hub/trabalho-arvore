@@ -10,9 +10,7 @@ int main() {
     int escolha;
 
     while (1) {
-        printf("\n===============================================");
-        printf("\n     GOOGLE SEARCH ENGINE - BETA MODULE        ");
-        printf("\n===============================================");
+      
         printf("\n1. Executar Modulo: Arvore AVL");
         printf("\n2. Executar Modulo: Arvore Rubro-Negra");
         printf("\n3. Encerrar Sistema");
@@ -26,15 +24,15 @@ int main() {
 
         switch (escolha) {
             case 1:
-                printf("\n[Google] Inicializando modulo Arvore AVL...\n");
+                printf("\nInicializando modulo Arvore AVL...\n");
                 menu_avl(); 
                 break;
             case 2:
-                printf("\n[Google] Inicializando modulo Arvore Rubro-Negra...\n");
+                printf("\nInicializando modulo Arvore Rubro-Negra...\n");
                 menu_rubro(); 
                 break;
             case 3:
-                printf("\n[Google] Desconectando dos modulos internos. Encerrando...\n");
+                printf("\nDesconectando dos modulos internos. Encerrando...\n");
                 exit(0);
             default:
                 printf("\nOpcao invalida! Tente novamente.\n");
